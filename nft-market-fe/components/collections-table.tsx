@@ -36,6 +36,10 @@ function getRandomAvatarUrl(): string {
   return randomService(randomAddr);
 }
 
+function hideAddress(address: string) {
+  return address?.slice(0, 6) + '...' + address?.slice(-4);
+}
+
 export function CollectionsTable({ collections, loading }: CollectionProps) {
   const router = useRouter();
   // const { chain_id, collection_address } = useGlobalState();
@@ -185,8 +189,10 @@ export function CollectionsTable({ collections, loading }: CollectionProps) {
                         {collection.item_sold}
                       </TableCell>
                       <TableCell className="w-[120px]">
-                        {/* {collection.owners} */}
-                        <img src={getRandomAvatarUrl()} alt={collection.name} className="w-[40px] h-[40px] rounded-md" />
+                        <div className="flex items-center">
+                          <img src={getRandomAvatarUrl()} alt={collection.name} className="w-[40px] h-[40px] rounded-md" />
+                          {hideAddress(collection.owner)}
+                        </div>
                       </TableCell>
                       <TableCell className="w-[120px]">
                         {collection.item_num}

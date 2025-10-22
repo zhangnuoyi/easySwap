@@ -4,15 +4,12 @@ import path from "path";
 const nextConfig: NextConfig = {
   /* config options here */
   async rewrites() {
-    // if (!isProd) {
     return [
       {
         source: "/api/v1/:path*",
-        destination: "http://api-nft.rcc-tec.xyz/api/v1/:path*", // 开发环境
+        destination: "http://45.249.209.63:9988/api/v1/:path*", // 开发环境
       },
     ];
-    // }
-    // return [];
   },
   images: {
     remotePatterns: [
