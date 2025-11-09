@@ -12,6 +12,8 @@ NFT Marketplace后端代码
 :point_left: [NFT Marketplace前端代码](https://github.com/MetaNodeAcademy/ProjectBreakdown-NFTMarket/tree/main/nft-market-fe) 
 
 
+前端地址（需要科学上网）：nft-market-fe-alpha.vercel.app
+
 视频地址
 -  :tv:: NFT marketplace项目 架构分享: 📺 [视频](https://k22zz.xetlk.com/s/4Dj4xv)
 📙 [课件](https://wcngrtwsafnt.feishu.cn/wiki/UG83wozS6iWGg8ky1sCcUV84nbb?from=from_copylink)
