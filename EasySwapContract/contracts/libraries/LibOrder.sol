@@ -42,7 +42,7 @@ library LibOrder {
         OrderKey next;
     }
 
-    /// @dev Order queue: used to store orders of the same price
+    /// @dev 订单队列：用于存储相同价格的订单
     struct OrderQueue {
         OrderKey head;
         OrderKey tail;

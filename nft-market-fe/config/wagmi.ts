@@ -8,13 +8,25 @@ import {
 } from 'wagmi/chains';
 // console.log(process.env.WalletConnectId)
 
+// 自定义Sepolia链配置，确保余额显示正确
+const customSepolia = {
+  ...sepolia,
+  rpcUrls: {
+    default: {
+      http: ['https://sepolia.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33'],
+    },
+    public: {
+      http: ['https://sepolia.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33'],
+    },
+  },
+};
 
 export const config = getDefaultConfig({
   appName: 'RainbowKit App',
   projectId: '94066ab3be2718981f226c7407038ba4',
   chains: [
     mainnet,
-    sepolia,
+    customSepolia,
     // polygon,
     // optimism,
   ],
@@ -23,7 +35,7 @@ export const config = getDefaultConfig({
     [mainnet.id]: http('https://mainnet.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33'),
     // [polygon.id]: http('https://polygon.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33'),
     // [optimism.id]: http('https://optimism.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33'),
-    [sepolia.id]: http('https://sepolia.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33')
+    [customSepolia.id]: http('https://sepolia.infura.io/v3/d8ed0bd1de8242d998a1405b6932ab33')
   },
   ssr: true,
 });

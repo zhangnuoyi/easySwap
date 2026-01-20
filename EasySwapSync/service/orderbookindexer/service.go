@@ -107,9 +107,37 @@ func (s *Service) SyncOrderBookEventLoop() {
 	if err := s.db.WithContext(s.ctx).Table(base.IndexedStatusTableName()).
 		Where("chain_id = ? and index_type = ?", s.chainId, EventIndexType).
 		First(&indexedStatus).Error; err != nil {
-		xzap.WithContext(s.ctx).Error("failed on get listing index status",
-			zap.Error(err))
-		return
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// 如果记录不存在，自动创建一条
+			currentTime := time.Now().Unix()
+			if err := s.db.WithContext(s.ctx).Table(base.IndexedStatusTableName()).
+				Create(&map[string]interface{}{
+					"chain_id":           s.chainId,
+					"last_indexed_block": 4900000, // 使用配置的起始区块号
+					"last_indexed_time":  currentTime,
+					"index_type":         EventIndexType,
+					"create_time":        currentTime,
+					"update_time":        currentTime,
+				}).Error; err != nil {
+				xzap.WithContext(s.ctx).Error("failed on create listing index status",
+					zap.Error(err))
+				return
+			}
+			// 重新查询创建的记录
+			if err := s.db.WithContext(s.ctx).Table(base.IndexedStatusTableName()).
+				Where("chain_id = ? and index_type = ?", s.chainId, EventIndexType).
+				First(&indexedStatus).Error; err != nil {
+				xzap.WithContext(s.ctx).Error("failed on get listing index status after creation",
+					zap.Error(err))
+				return
+			}
+			xzap.WithContext(s.ctx).Info("created new listing index status",
+				zap.Any("indexedStatus", indexedStatus))
+		} else {
+			xzap.WithContext(s.ctx).Error("failed on get listing index status",
+				zap.Error(err))
+			return
+		}
 	}
 
 	lastSyncBlock := uint64(indexedStatus.LastIndexedBlock)

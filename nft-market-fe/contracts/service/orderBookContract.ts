@@ -31,7 +31,7 @@ export interface Order {
 }
 
 // Vault合约地址 - 实际部署的地址
-const VAULT_CONTRACT_ADDRESS = "0x49D92FC524260F69dfCb4415386dD03BfE211858";
+const VAULT_CONTRACT_ADDRESS = "0x77b8Ca8cDDeB94695b3913bBd7BBEaA119429ef2";
 
 /**
  * 授权NFT给Vault合约
@@ -122,7 +122,7 @@ export async function checkNFTApproval(
  */
 function getOrderBookContract(signer: ethers.Signer) {
     const contract = new ethers.Contract(
-        "0xD95eFa0F154689F61DDc2ceb6622ce5B761da1C6",
+        "0x94cd32cAED0aeeB7f12f6CEc0bFF6467a8D8321f",
         EasySwapOrderBookABI.abi,
         signer
     );

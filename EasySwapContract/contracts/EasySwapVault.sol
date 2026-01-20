@@ -8,28 +8,52 @@ import {LibOrder, OrderKey} from "./libraries/LibOrder.sol";
 
 import {IEasySwapVault} from "./interface/IEasySwapVault.sol";
 
+/**
+ * @title EasySwapVault
+ * @notice EasySwap的资产管理合约，用于安全存储ETH和NFT
+ * @dev 实现了IEasySwapVault接口，仅允许EasySwapOrderBook合约调用
+ */
 contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
     using LibTransferSafeUpgradeable for address;
     using LibTransferSafeUpgradeable for IERC721;
 
+    // OrderBook合约地址
     address public orderBook;
+    // 存储每个订单的ETH余额
     mapping(OrderKey => uint256) public ETHBalance;
+    // 存储每个订单的NFT余额
     mapping(OrderKey => uint256) public NFTBalance;
 
+    /**
+     * @dev 仅允许OrderBook合约调用的修饰器
+     */
     modifier onlyEasySwapOrderBook() {
         require(msg.sender == orderBook, "HV: only EasySwap OrderBook");
         _;
     }
 
+    /**
+     * @dev 初始化函数
+     */
     function initialize() public initializer {
         __Ownable_init(_msgSender());
     }
 
+    /**
+     * @dev 设置OrderBook合约地址
+     * @param newOrderBook 新的OrderBook合约地址
+     */
     function setOrderBook(address newOrderBook) public onlyOwner {
         require(newOrderBook != address(0), "HV: zero address");
         orderBook = newOrderBook;
     }
 
+    /**
+     * @dev 获取订单的余额信息
+     * @param orderKey 订单的唯一ID
+     * @return ETHAmount 订单中的ETH数量
+     * @return tokenId 订单中的NFT的tokenId
+     */
     function balanceOf(
         OrderKey orderKey
     ) external view returns (uint256 ETHAmount, uint256 tokenId) {
@@ -37,6 +61,11 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         tokenId = NFTBalance[orderKey];
     }
 
+    /**
+     * @dev 为订单存入ETH
+     * @param orderKey 订单的唯一ID
+     * @param ETHAmount 要存入的ETH数量
+     */
     function depositETH(
         OrderKey orderKey,
         uint256 ETHAmount
@@ -45,6 +74,12 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         ETHBalance[orderKey] += msg.value;
     }
 
+    /**
+     * @dev 从订单中提取ETH
+     * @param orderKey 订单的唯一ID
+     * @param ETHAmount 要提取的ETH数量
+     * @param to 接收ETH的地址
+     */
     function withdrawETH(
         OrderKey orderKey,
         uint256 ETHAmount,
@@ -54,6 +89,13 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         to.safeTransferETH(ETHAmount);
     }
 
+    /**
+     * @dev 为订单存入NFT
+     * @param orderKey 订单的唯一ID
+     * @param from NFT的当前所有者
+     * @param collection NFT集合地址
+     * @param tokenId NFT的tokenId
+     */
     function depositNFT(
         OrderKey orderKey,
         address from,
@@ -65,6 +107,13 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         NFTBalance[orderKey] = tokenId;
     }
 
+    /**
+     * @dev 从订单中提取NFT
+     * @param orderKey 订单的唯一ID
+     * @param to 接收NFT的地址
+     * @param collection NFT集合地址
+     * @param tokenId NFT的tokenId
+     */
     function withdrawNFT(
         OrderKey orderKey,
         address to,
@@ -77,6 +126,14 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         IERC721(collection).safeTransferNFT(address(this), to, tokenId);
     }
 
+    /**
+     * @dev 编辑订单的ETH金额
+     * @param oldOrderKey 旧订单的唯一ID
+     * @param newOrderKey 新订单的唯一ID
+     * @param oldETHAmount 旧的ETH金额
+     * @param newETHAmount 新的ETH金额
+     * @param to 接收多余ETH的地址
+     */
     function editETH(
         OrderKey oldOrderKey,
         OrderKey newOrderKey,
@@ -99,6 +156,11 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         }
     }
 
+    /**
+     * @dev 编辑订单的NFT
+     * @param oldOrderKey 旧订单的唯一ID
+     * @param newOrderKey 新订单的唯一ID
+     */
     function editNFT(
         OrderKey oldOrderKey,
         OrderKey newOrderKey
@@ -107,6 +169,12 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         delete NFTBalance[oldOrderKey];
     }
 
+    /**
+     * @dev 转移ERC721 NFT
+     * @param from NFT的当前所有者
+     * @param to 接收NFT的地址
+     * @param assets NFT信息
+     */
     function transferERC721(
         address from,
         address to,
@@ -115,6 +183,11 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         IERC721(assets.collection).safeTransferNFT(from, to, assets.tokenId);
     }
 
+    /**
+     * @dev 批量转移ERC721 NFT
+     * @param to 接收NFT的地址
+     * @param assets NFT信息数组
+     */
     function batchTransferERC721(
         address to,
         LibOrder.NFTInfo[] calldata assets
@@ -128,6 +201,9 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         }
     }
 
+    /**
+     * @dev 实现ERC721接收接口
+     */
     function onERC721Received(
         address,
         address,
@@ -137,7 +213,11 @@ contract EasySwapVault is IEasySwapVault, OwnableUpgradeable {
         return this.onERC721Received.selector;
     }
 
+    /**
+     * @dev 接收ETH的回退函数
+     */
     receive() external payable {}
 
+    // 用于存储合约升级所需的间隙
     uint256[50] private __gap;
 }

@@ -8,51 +8,83 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {RedBlackTreeLibrary, Price} from "./libraries/RedBlackTreeLibrary.sol";
 import {LibOrder, OrderKey} from "./libraries/LibOrder.sol";
 
+/// @dev 无法插入重复订单错误
 error CannotInsertDuplicateOrder(OrderKey orderKey);
 
+/**
+ * @title OrderStorage
+ * @notice 订单存储合约，管理订单数据的存储和检索
+ */
 contract OrderStorage is Initializable {
     using RedBlackTreeLibrary for RedBlackTreeLibrary.Tree;
 
-    /// @dev all order keys are wrapped in a sentinel value to avoid collisions
+    /// @dev 所有订单key都包装在sentinel值中以避免冲突
     mapping(OrderKey => LibOrder.DBOrder) public orders;
 
-    /// @dev price tree for each collection and side, sorted by price
+    /// @dev 每个集合和订单类型的价格树，按价格排序
     mapping(address => mapping(LibOrder.Side => RedBlackTreeLibrary.Tree))
         public priceTrees;
 
-    /// @dev order queue for each collection, side and expecially price, sorted by orderKey
+    /// @dev 每个集合、订单类型和价格的订单队列，按orderKey排序
     mapping(address => mapping(LibOrder.Side => mapping(Price => LibOrder.OrderQueue)))
         public orderQueues;
 
+    /**
+     * @dev 初始化函数
+     */
     function __OrderStorage_init() internal onlyInitializing {}
 
+    /**
+     * @dev 初始化函数（无链式调用）
+     */
     function __OrderStorage_init_unchained() internal onlyInitializing {}
 
+    /**
+     * @dev 安全的自增函数
+     * @param x 输入值
+     * @return x+1
+     */
     function onePlus(uint256 x) internal pure returns (uint256) {
         unchecked {
             return 1 + x;
         }
     }
 
+    /**
+     * @dev 获取最佳价格
+     * @param collection 集合地址
+     * @param side 订单类型
+     * @return price 最佳价格
+     */
     function getBestPrice(
         address collection,
         LibOrder.Side side
     ) public view returns (Price price) {
+        // 买单取最高价格，卖单取最低价格
         price = (side == LibOrder.Side.Bid)
             ? priceTrees[collection][side].last()
             : priceTrees[collection][side].first();
     }
 
+    /**
+     * @dev 获取下一个最佳价格
+     * @param collection 集合地址
+     * @param side 订单类型
+     * @param price 当前价格
+     * @return nextBestPrice 下一个最佳价格
+     */
     function getNextBestPrice(
         address collection,
         LibOrder.Side side,
         Price price
     ) public view returns (Price nextBestPrice) {
         if (RedBlackTreeLibrary.isEmpty(price)) {
+            // 如果价格为空，返回最佳价格
             nextBestPrice = (side == LibOrder.Side.Bid)
                 ? priceTrees[collection][side].last()
                 : priceTrees[collection][side].first();
         } else {
+            // 买单取下一个更低的价格，卖单取下一个更高的价格
             nextBestPrice = (side == LibOrder.Side.Bid)
                 ? priceTrees[collection][side].prev(price)
                 : priceTrees[collection][side].next(price);

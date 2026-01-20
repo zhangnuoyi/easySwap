@@ -19,6 +19,11 @@ import {OrderStorage} from "./OrderStorage.sol";
 import {OrderValidator} from "./OrderValidator.sol";
 import {ProtocolManager} from "./ProtocolManager.sol";
 
+/**
+ * @title EasySwapOrderBook
+ * @notice EasySwap的订单簿合约，处理NFT交易的核心逻辑
+ * @dev 实现了订单的创建、取消、匹配等功能
+ */
 contract EasySwapOrderBook is
     IEasySwapOrderBook,
     Initializable,
@@ -33,6 +38,17 @@ contract EasySwapOrderBook is
     using LibTransferSafeUpgradeable for address;
     using LibTransferSafeUpgradeable for IERC721;
 
+    /**
+     * @notice 创建订单事件
+     * @param orderKey 订单唯一ID
+     * @param side 订单类型（买单/卖单）
+     * @param saleKind 销售类型
+     * @param maker 订单创建者
+     * @param nft NFT信息
+     * @param price 价格
+     * @param expiry 过期时间
+     * @param salt 盐值
+     */
     event LogMake(
         OrderKey orderKey,
         LibOrder.Side indexed side,
@@ -44,8 +60,21 @@ contract EasySwapOrderBook is
         uint64 salt
     );
 
+    /**
+     * @notice 取消订单事件
+     * @param orderKey 订单唯一ID
+     * @param maker 订单创建者
+     */
     event LogCancel(OrderKey indexed orderKey, address indexed maker);
 
+    /**
+     * @notice 匹配订单事件
+     * @param makeOrderKey 创建订单的唯一ID
+     * @param takeOrderKey 接受订单的唯一ID
+     * @param makeOrder 创建的订单
+     * @param takeOrder 接受的订单
+     * @param fillPrice 成交价格
+     */
     event LogMatch(
         OrderKey indexed makeOrderKey,
         OrderKey indexed takeOrderKey,
@@ -54,10 +83,30 @@ contract EasySwapOrderBook is
         uint128 fillPrice
     );
 
+    /**
+     * @notice 提取ETH事件
+     * @param recipient 接收地址
+     * @param amount 提取金额
+     */
     event LogWithdrawETH(address recipient, uint256 amount);
+    
+    /**
+     * @notice 批量匹配内部错误事件
+     * @param offset 错误偏移量
+     * @param msg 错误信息
+     */
     event BatchMatchInnerError(uint256 offset, bytes msg);
+    
+    /**
+     * @notice 跳过订单事件
+     * @param orderKey 订单唯一ID
+     * @param salt 盐值
+     */
     event LogSkipOrder(OrderKey orderKey, uint64 salt);
 
+    /**
+     * @dev 仅允许代理调用的修饰器
+     */
     modifier onlyDelegateCall() {
         _checkDelegateCall();
         _;
@@ -66,12 +115,15 @@ contract EasySwapOrderBook is
     /// @custom:oz-upgrades-unsafe-allow state-variable-immutable state-variable-assignment
     address private immutable self = address(this);
 
+    // Vault合约地址
     address private _vault;
 
     /**
-     * @notice Initialize contracts.
-     * @param newProtocolShare Default protocol fee.
-     * @param newVault easy swap vault address.
+     * @dev 初始化合约
+     * @param newProtocolShare 默认协议费用
+     * @param newVault Vault合约地址
+     * @param EIP712Name EIP712名称
+     * @param EIP712Version EIP712版本
      */
     function initialize(
         uint128 newProtocolShare,

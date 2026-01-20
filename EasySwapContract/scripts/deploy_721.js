@@ -4,17 +4,20 @@ async function main() {
   const [deployer] = await ethers.getSigners()
   console.log("deployer: ", deployer.address)
 
-  // let TestERC721 = await ethers.getContractFactory("Troll")
-  // const testERC721 = await TestERC721.deploy()
-  // await testERC721.deployed()
-  // console.log("testERC721 contract deployed to:", testERC721.address)
+  // 部署TestERC721合约
+  let TestERC721 = await ethers.getContractFactory("TestERC721")
+  const testERC721 = await TestERC721.deploy()
+  await testERC721.deployed()
+  console.log("testERC721 contract deployed to:", testERC721.address)
 
-  //mint
-  let testERC721Address = "0xF2e0BA02a187F19F5A390E4f990c684d81A833A0";
-  let testERC721 = await (await ethers.getContractFactory("Troll")).attach(testERC721Address)
-  tx = await testERC721.mint(deployer.address, 50);
+  // mint 一些NFT用于测试
+  tx = await testERC721.mint(deployer.address, 0);
   await tx.wait()
-  console.log("mint tx:", tx.hash)
+  tx = await testERC721.mint(deployer.address, 1);
+  await tx.wait()
+  tx = await testERC721.mint(deployer.address, 2);
+  await tx.wait()
+  console.log("mint 3 NFTs successfully")
 }
 
 // We recommend this pattern to be able to use async/await everywhere

@@ -15,24 +15,24 @@ service_name = "easyswap-sync"
 
 [db]
 database = "easyswap"
-password = "easypasswd"
+password = "root"
 port = 3306
 max_open_conns = 1500
-host = "127.0.0.1"
+host = "172.18.112.82"
 log_level = "info"
 max_conn_max_lifetime = 300
-user = "easyuser"
+user = "root"
 max_idle_conns = 10
 
 [kv]
 [[kv.redis]]
-pass = ""
-host = "127.0.0.1:6379"
+pass = "123456"
+host = "172.18.112.82:6379"
 type = "node"
 
 [ankr_cfg]
-api_key=""
-https_url="https://rpc.ankr.com/eth_sepolia"
+api_key="df879804fbbe497fa2722bdd31c04272"
+https_url="https://sepolia.infura.io/v3/"
 #https_url="https://rpc.ankr.com/optimism"
 
 [chain_cfg]
@@ -40,6 +40,6 @@ name="sepolia"
 id=11155111
 
 [contract_cfg]
-eth_address = "0x0000000000000000000000000000000000000000"
+eth_address = "0x1acc1B0343a612Fc7E1763932269eA78a465"
 weth_address = "0x4200000000000000000000000000000000000006"
-dex_address = "0x5560e1c2E0260c2274e400d80C30CDC4B92dC8ac" # undeploy
+dex_address = "0x1acc1B0343a612Fc7E1763932269eA78a465" # undeploy

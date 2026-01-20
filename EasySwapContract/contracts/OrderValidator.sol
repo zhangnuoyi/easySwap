@@ -9,22 +9,29 @@ import {Price} from "./libraries/RedBlackTreeLibrary.sol";
 import {LibOrder, OrderKey} from "./libraries/LibOrder.sol";
 
 /**
- * @title Verify the validity of the order parameters.
+ * @title OrderValidator
+ * @notice 验证订单参数的有效性
  */
 abstract contract OrderValidator is
     Initializable,
     ContextUpgradeable,
     EIP712Upgradeable
 {
+    // EIP-1271 魔术值
     bytes4 private constant EIP_1271_MAGIC_VALUE = 0x1626ba7e;
 
+    // 取消标记
     uint256 private constant CANCELLED = type(uint256).max;
 
-    // fillsStat record orders filled status, key is the order hash,
-    // and value is filled amount.
-    // Value CANCELLED means the order has been canceled.
+    // 记录订单填充状态，键是订单哈希，值是填充数量
+    // 值为CANCELLED表示订单已取消
     mapping(OrderKey => uint256) public filledAmount;
 
+    /**
+     * @dev 初始化函数
+     * @param EIP712Name EIP712名称
+     * @param EIP712Version EIP712版本
+     */
     function __OrderValidator_init(
         string memory EIP712Name,
         string memory EIP712Version
@@ -34,28 +41,31 @@ abstract contract OrderValidator is
         __OrderValidator_init_unchained();
     }
 
+    /**
+     * @dev 初始化函数（无链式调用）
+     */
     function __OrderValidator_init_unchained() internal onlyInitializing {}
 
     /**
-     * @notice Validate order parameters.
-     * @param order  Order to validate.
-     * @param isSkipExpiry  Skip expiry check if true.
+     * @dev 验证订单参数
+     * @param order 要验证的订单
+     * @param isSkipExpiry 是否跳过过期检查
      */
     function _validateOrder(
         LibOrder.Order memory order,
         bool isSkipExpiry
     ) internal view {
-        // Order must have a maker.
+        // 订单必须有创建者
         require(order.maker != address(0), "OVa: miss maker");
-        // Order must be started and not be expired.
+        // 订单必须已开始且未过期
 
-        if (!isSkipExpiry) { // Skip expiry check if true.
+        if (!isSkipExpiry) { // 如果为true则跳过过期检查
             require(
                 order.expiry == 0 || order.expiry > block.timestamp,
                 "OVa: expired"
             );
         }
-        // Order salt cannot be 0.
+        // 订单盐值不能为0
         require(order.salt != 0, "OVa: zero salt");
 
         if (order.side == LibOrder.Side.List) {
@@ -69,23 +79,23 @@ abstract contract OrderValidator is
     }
 
     /**
-     * @notice Get filled amount of orders.
-     * @param orderKey  The hash of the order.
-     * @return orderFilledAmount Has completed fill amount of sell order (0 if order is unfilled).
+     * @dev 获取订单的填充数量
+     * @param orderKey 订单哈希
+     * @return orderFilledAmount 订单已完成的填充数量（0表示未填充）
      */
     function _getFilledAmount(
         OrderKey orderKey
     ) internal view returns (uint256 orderFilledAmount) {
-        // Get has completed fill amount.
+        // 获取已完成的填充数量
         orderFilledAmount = filledAmount[orderKey];
-        // Cancelled order cannot be matched.
+        // 已取消的订单不能被匹配
         require(orderFilledAmount != CANCELLED, "OVa: canceled");
     }
 
     /**
-     * @notice Update filled amount of orders.
-     * @param newAmount  New fill amount of order.
-     * @param orderKey  The hash of the order.
+     * @dev 更新订单的填充数量
+     * @param newAmount 订单的新填充数量
+     * @param orderKey 订单哈希
      */
     function _updateFilledAmount(
         uint256 newAmount,
@@ -96,8 +106,8 @@ abstract contract OrderValidator is
     }
 
     /**
-     * @notice Cancel order.
-     * @dev Cancelled orders cannot be reopened.
+     * @notice 取消订单
+     * @dev 已取消的订单不能重新打开
      * @param orderKey  The hash of the order.
      */
     function _cancelOrder(OrderKey orderKey) internal {

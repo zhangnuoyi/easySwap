@@ -5,35 +5,35 @@ import {OrderKey, Price, LibOrder} from "../libraries/LibOrder.sol";
 
 interface IEasySwapOrderBook {
     /**
-     * @notice Create multiple orders and transfer related assets.
-     * @dev If Side=List, you need to authorize the EasySwapOrderBook contract first (creating a List order will transfer the NFT to the order pool).
-     * @dev If Side=Bid, you need to pass {value}: the price of the bid (similarly, creating a Bid order will transfer ETH to the order pool).
-     * @dev order.maker needs to be msg.sender.
-     * @dev order.price cannot be 0.
-     * @dev order.expiry needs to be greater than block.timestamp, or 0.
-     * @dev order.salt cannot be 0.
-     * @param newOrders Multiple order structure data.
-     * @return newOrderKeys The unique id of the order is returned in order, if the id is empty, the corresponding order was not created correctly.
+     * @notice 创建多个订单并转移相关资产。
+     * @dev 如果Side=List（挂单），您需要先授权EasySwapOrderBook合约（创建List订单会将NFT转移到订单池）。
+     * @dev 如果Side=Bid（出价），您需要传递{value}参数：出价价格（同样，创建Bid订单会将ETH转移到订单池）。
+     * @dev order.maker必须是msg.sender。
+     * @dev order.price不能为0。
+     * @dev order.expiry必须大于block.timestamp，或者为0。
+     * @dev order.salt不能为0。
+     * @param newOrders 多个订单结构数据。
+     * @return newOrderKeys 按顺序返回订单的唯一ID，如果ID为空，则对应的订单未正确创建。
      */
     function makeOrders(
         LibOrder.Order[] calldata newOrders
     ) external payable returns (OrderKey[] memory newOrderKeys);
 
     /**
-     * @notice Cancels multiple orders by their order keys.
-     * @param orderKeys The array of order keys to cancel.
-     * @return successes Array of boolean values indicating the success of each cancellation.
+     * @notice 根据订单键取消多个订单。
+     * @param orderKeys 要取消的订单键数组。
+     * @return successes 指示每个取消操作成功与否的布尔值数组。
      */
     function cancelOrders(
         OrderKey[] calldata orderKeys
     ) external returns (bool[] memory successes);
 
     /**
-     * @notice Cancels multiple orders by their order keys.
-     * @dev newOrder's saleKind, side, maker, and nft must match the corresponding order of oldOrderKey, otherwise it will be skipped; only the price can be modified.
-     * @dev newOrder's expiry and salt can be regenerated.
-     * @param editDetails The edit details of oldOrderKey and new order info
-     * @return newOrderKeys The unique id of the order is returned in order, if the id is empty, the corresponding order was not edit correctly.
+     * @notice 根据订单键编辑多个订单。
+     * @dev newOrder的saleKind、side、maker和nft必须与oldOrderKey对应的订单匹配，否则将被跳过；只能修改价格。
+     * @dev newOrder的expiry和salt可以重新生成。
+     * @param editDetails 旧订单键和新订单信息的编辑详情
+     * @return newOrderKeys 按顺序返回订单的唯一ID，如果ID为空，则对应的订单未正确编辑。
      */
     function editOrders(
         LibOrder.EditDetail[] calldata editDetails
@@ -45,15 +45,15 @@ interface IEasySwapOrderBook {
     ) external payable;
 
     /**
-     * @dev Matches multiple orders atomically.
-     * @dev If buying NFT, use the "valid sellOrder order" and construct a matching buyOrder order for order matching:
+     * @dev 原子性地匹配多个订单。
+     * @dev 如果购买NFT，使用"有效的sellOrder订单"并构建一个匹配的buyOrder订单进行订单匹配：
      * @dev    buyOrder.side = Bid, buyOrder.saleKind = FixedPriceForItem, buyOrder.maker = msg.sender,
-     * @dev    nft and price values are the same as sellOrder, buyOrder.expiry > block.timestamp, buyOrder.salt != 0;
-     * @dev If selling NFT, use the "valid buyOrder order" and construct a matching sellOrder order for order matching:
+     * @dev    nft和price值与sellOrder相同，buyOrder.expiry > block.timestamp，buyOrder.salt != 0；
+     * @dev 如果出售NFT，使用"有效的buyOrder订单"并构建一个匹配的sellOrder订单进行订单匹配：
      * @dev    sellOrder.side = List, sellOrder.saleKind = FixedPriceForItem, sellOrder.maker = msg.sender,
-     * @dev    nft and price values are the same as buyOrder, sellOrder.expiry > block.timestamp, sellOrder.salt != 0;
-     * @param matchDetails Array of `MatchDetail` structs containing the details of sell and buy order to be matched.
-     * @return successes Array of boolean values indicating the success of each match.
+     * @dev    nft和price值与buyOrder相同，sellOrder.expiry > block.timestamp，sellOrder.salt != 0；
+     * @param matchDetails 包含要匹配的卖单和买单详情的`MatchDetail`结构体数组。
+     * @return successes 指示每个匹配操作成功与否的布尔值数组。
      */
     function matchOrders(
         LibOrder.MatchDetail[] calldata matchDetails

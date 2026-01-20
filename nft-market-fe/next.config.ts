@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/v1/:path*",
-        destination: "http://180.96.6.32:9988/api/v1/:path*", // 开发环境
+        destination: "http://localhost:80/api/v1/:path*", // 本地API服务
       },
     ];
   },

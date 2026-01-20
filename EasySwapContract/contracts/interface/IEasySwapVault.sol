@@ -7,10 +7,10 @@ interface IEasySwapVault {
     // function
 
     /**
-     * @notice Get the balance info of the order.
-     * @param orderKey The unique id of the order.
-     * @return ETHAmount The amount of ETH in the order.
-     * @return tokenId The tokenId of the NFT in the order.
+     * @notice 获取订单的余额信息。
+     * @param orderKey 订单的唯一ID。
+     * @return ETHAmount 订单中的ETH数量。
+     * @return tokenId 订单中的NFT的tokenId。
      */
     function balanceOf(
         OrderKey orderKey

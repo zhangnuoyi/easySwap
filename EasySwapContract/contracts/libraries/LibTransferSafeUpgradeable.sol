@@ -4,13 +4,13 @@ pragma solidity ^0.8.19;
 import {IERC721} from "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
 import {IERC20} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 
-/// @notice Safe ETH and ERC20 transfer library that gracefully handles missing return values.
-/// @author Edit from solmate (https://github.com/transmissions11/solmate/blob/main/src/utils/SafeTransferLib.sol)
-/// @dev Use with caution! Some functions in this library knowingly create dirty bits at the destination of the free memory pointer.
-/// @dev Note that none of the functions in this library check that a token has code at all! That responsibility is delegated to the caller.
+/// @notice 安全的 ETH 和 ERC20 转账库，可以优雅地处理缺失的返回值。
+/// @author 改编自 solmate (https://github.com/transmissions11/solmate/blob/main/src/utils/SafeTransferLib.sol)
+/// @dev 请谨慎使用！该库中的某些函数会在自由内存指针的目标位置有意创建脏位。
+/// @dev 注意：该库中的任何函数都不会检查代币是否有代码！该责任委托给调用者。
 library LibTransferSafeUpgradeable {
     /*//////////////////////////////////////////////////////////////
-                             ETH OPERATIONS
+                             ETH 操作
     //////////////////////////////////////////////////////////////*/
 
     function safeTransferETH(address to, uint256 amount) internal {
@@ -25,7 +25,7 @@ library LibTransferSafeUpgradeable {
     }
 
     /*//////////////////////////////////////////////////////////////
-                            ERC20 OPERATIONS
+                            ERC20 操作
     //////////////////////////////////////////////////////////////*/
 
     function safeTransferFrom(

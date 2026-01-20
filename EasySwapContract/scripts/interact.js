@@ -12,13 +12,13 @@ const { toBn } = require("evm-bn")
  */
 
 const esDex_name = "EasySwapOrderBook";
-const esDex_address = "0xcEE5AA84032D4a53a0F9d2c33F36701c3eAD5895"
+const esDex_address = "0x94cd32cAED0aeeB7f12f6CEc0bFF6467a8D8321f"
 
 const esVault_name = "EasySwapVault";
-const esVault_address = "0xaD65f3dEac0Fa9Af4eeDC96E95574AEaba6A2834"
+const esVault_address = "0x77b8Ca8cDDeB94695b3913bBd7BBEaA119429ef2"
 
 const erc721_name = "TestERC721"
-const erc721_address = "0xF2e0BA02a187F19F5A390E4f990c684d81A833A0"
+const erc721_address = "0x507f7ed7a0dA2A0d27cB793b7d0642f2B5a1f144"
 
 let esDex, esVault, testERC721
 let deployer

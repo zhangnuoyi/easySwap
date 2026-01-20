@@ -2,7 +2,7 @@
 pragma solidity ^0.8.19;
 
 library LibPayInfo {
-    //total share in percentage, 10,000 = 100%
+    //总份额百分比，10,000 = 100%
     uint128 public constant TOTAL_SHARE = 10000;
     uint128 public constant MAX_PROTOCOL_SHARE = 1000;
     bytes32 public constant TYPE_HASH =
@@ -10,8 +10,8 @@ library LibPayInfo {
 
     struct PayInfo {
         address payable receiver;
-        // Share of funds. 
-        // Basis point format.
+        // 资金份额。
+        // 基点格式（1个基点=0.01%）。
         uint96 share;
     }
 

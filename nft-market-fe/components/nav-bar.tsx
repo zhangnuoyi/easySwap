@@ -162,7 +162,11 @@ export function NavBar() {
           }
 
           <Bell className="h-5 w-5 text-foreground" />
-          <ConnectButton />
+          <ConnectButton
+            showBalance={true}
+            chainStatus="icon"
+            accountStatus={{ small: "address", large: "fullAddress" }}
+          />
           {/* <WalletConnect /> */}
         </div>
 
